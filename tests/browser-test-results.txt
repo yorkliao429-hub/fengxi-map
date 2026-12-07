@@ -1,0 +1,6 @@
+320x568: PASS (offline, labels, selection, search, route, settings)
+360x780: PASS (offline, labels, selection, search, route, settings)
+390x844: PASS (offline, labels, selection, search, route, settings)
+430x932: PASS (offline, labels, selection, search, route, settings)
+844x390: PASS (offline, labels, selection, search, route, settings)
+Mock native bridge: PASS (90/180/270/360 turns, wrap, calibration, pause/re-anchor, manual stop; fixed map/GPS)

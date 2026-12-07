@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f6f3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>风息岛地图 V1.3</title>
+<style>
+:root{--blue:#287bff;--ink:#242832;--muted:#81858e;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--ink);font-size:14px;color-scheme:light}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;width:100%;margin:0;overflow:hidden;background:#edf1e8;overscroll-behavior:none}button,input{font:inherit}button{border:0;color:inherit;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button:active{opacity:.72}#app{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden;isolation:isolate}#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block;background:#b9dff5}#map.drag{cursor:grabbing}#map text{font-family:inherit}#map .poi{cursor:pointer}#map .poi text{paint-order:stroke fill;stroke:#fff;stroke-width:3;stroke-linejoin:round}#map .area-text{paint-order:stroke fill;stroke:#eef4e9;stroke-width:2.5;stroke-linejoin:round}#map .road-text{paint-order:stroke fill;stroke:#fff;stroke-width:3;stroke-linejoin:round}#map .water-text{paint-order:stroke fill;stroke:#bddff3;stroke-width:2.5;stroke-linejoin:round}.top{position:absolute;top:calc(10px + var(--safe-top));left:calc(12px + var(--safe-left));right:calc(12px + var(--safe-right));z-index:5}.searchbar{height:50px;display:flex;align-items:center;background:#fff;border-radius:12px;box-shadow:0 2px 11px #253c4b1e;overflow:hidden;gap:0}.searchbar button{flex:none;height:50px;display:grid;place-items:center}.back{width:44px}.clear{width:31px;color:#9298a2}.searchbar input{border:0;outline:0!important;min-width:0;flex:1;color:#242832;background:transparent;font-size:17px;font-weight:500;padding:10px 0}.searchbar input::placeholder{font-weight:400;color:#9b9fa7;font-size:16px}.search-go{width:53px;color:var(--blue);font-size:15px;font-weight:500}.search-go:before{content:"";position:absolute;right:53px;width:1px;height:20px;background:#eee}.suggestions{background:#fff;border-radius:12px;margin-top:6px;box-shadow:0 4px 18px #23415e25;overflow:auto;max-height:min(54vh,360px)}.suggestions[hidden]{display:none}.suggestion{display:flex;width:100%;text-align:left;padding:13px 14px;align-items:center;gap:12px;border-bottom:1px solid #f0f1f3}.suggestion:last-child{border-bottom:0}.suggestion span{display:block}.suggestion small{display:block;color:#8c9199;margin-top:4px;font-size:12px}.suggestion .goarrow{margin-left:auto;color:#a6adb6}.suggestion .sicon{width:30px;height:30px;display:grid;place-items:center;background:#eef5ff;color:var(--blue);border-radius:50%;flex:none}.suggestions .empty{padding:18px;color:var(--muted);font-size:13px}.tools{position:absolute;right:calc(12px + var(--safe-right));top:calc(76px + var(--safe-top));display:flex;flex-direction:column;gap:10px;z-index:3;align-items:center}.tool,.toolgroup{background:#fff;box-shadow:0 2px 8px #29425224;border-radius:9px;overflow:hidden}.tool{width:45px;height:45px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.tool span{font-size:10px;color:#3f4651;line-height:12px}.compass{width:43px;height:43px;border-radius:50%;position:relative}.compass svg{transition:transform .12s linear}.compass .n{font-size:9px;line-height:1;font-weight:600;position:absolute;top:4px;left:0;right:0;text-align:center;color:#d8534e}.bottomtools{position:absolute;right:calc(12px + var(--safe-right));bottom:calc(var(--sheet-height,128px) + 12px);display:flex;flex-direction:column;gap:9px;z-index:3}.toolgroup button{width:45px;height:42px;display:grid;place-items:center}.toolgroup button+button{border-top:1px solid #eee}.locate{color:var(--blue)}.scale{position:absolute;left:calc(14px + var(--safe-left));bottom:calc(var(--sheet-height,128px) + 14px);z-index:3;display:flex;flex-direction:column;align-items:center;padding:6px 4px;color:#5d6670;font-size:10px;line-height:12px;text-shadow:0 0 3px white,0 0 3px white;min-width:40px}.scale-line{height:6px;border:1.4px solid #65717b;border-top:0;box-shadow:0 1px 0 #fff;width:65px;margin-top:1px}.sheet{position:absolute;bottom:0;left:0;right:0;padding:8px calc(16px + var(--safe-right)) calc(13px + var(--safe-bottom)) calc(16px + var(--safe-left));z-index:4;border-radius:17px 17px 0 0;background:white;box-shadow:0 -2px 14px #334e5b13}.sheet[hidden]{display:none}.handle{width:35px;height:4px;background:#dce0e5;border-radius:3px;margin:0 auto 12px;cursor:pointer}.sheet-row{display:flex;align-items:center;gap:10px}.sheet-main{flex:1;min-width:0}.sheet h1{font-size:20px;line-height:1.3;margin:0 0 5px;letter-spacing:.1px;font-weight:650;overflow-wrap:anywhere}.meta{font-size:12px;color:#777e89;line-height:1.5;display:flex;align-items:center;flex-wrap:wrap;gap:5px}.meta .sep{color:#bdc2c9}.detail{margin-top:9px;font-size:12px;line-height:1.4;color:#747b85}.sheet .primary{height:46px;min-width:81px;padding:0 15px;color:white;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;font-weight:550;flex:none}.primary svg{flex:none}.nearby{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:#7b828c}.nearby button{padding:0;color:#367be1;font-size:12px}.route-info{display:flex;gap:7px;align-items:center;color:#626a74;margin-top:4px;font-size:13px}.route-info b{color:var(--blue);font-size:18px}.toast{position:absolute;z-index:12;bottom:calc(var(--sheet-height,128px) + 22px);left:50%;transform:translateX(-50%);background:#252c36e8;color:white;max-width:80%;width:max-content;padding:10px 15px;border-radius:8px;font-size:13px;pointer-events:none;opacity:0;transition:opacity .15s}.toast.show{opacity:1}.overlay{position:absolute;inset:0;background:#14233455;z-index:10;display:flex;align-items:flex-end;justify-content:center}.overlay[hidden]{display:none}.panel{background:#fff;border-radius:19px 19px 0 0;padding:16px calc(18px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(18px + var(--safe-left));width:100%;max-width:540px;max-height:85%;overflow:auto;box-shadow:0 -5px 25px #0002}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.panel-head strong{font-size:18px}.panel-head button{padding:6px;color:#8b929c}.layer-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.layer-option{border:1px solid #e2e5e9;border-radius:11px;overflow:hidden;padding:0;text-align:center;line-height:38px}.layer-option.active{border:2px solid var(--blue);color:var(--blue);font-weight:600}.layer-option svg{width:100%;height:86px;display:block}.setting{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #edf0f3;font-size:14px}.setting input[type=number]{width:94px;border:1px solid #dbe1e8;border-radius:7px;padding:6px 8px;color:#303743}.setting input[type=range]{width:46%;accent-color:var(--blue)}.setting input[type=checkbox]{width:19px;height:19px;accent-color:var(--blue)}.setting select{max-width:55%;background:#fff;border:1px solid #dbe1e8;border-radius:7px;padding:7px}.setting-note{font-size:12px;color:#858a93;line-height:1.55}.reset-btn{width:100%;background:var(--blue);color:#fff;border-radius:9px;height:44px;margin-top:14px;font-weight:600}.hide-btn{width:100%;border:1px solid #dfe4e9;border-radius:9px;height:40px;margin-top:8px;color:#596473}.desktop-note{display:none}@media(max-width:350px){.top{left:calc(8px + var(--safe-left));right:calc(8px + var(--safe-right))}.searchbar{height:46px}.searchbar button{height:46px}.searchbar input{font-size:15px}.tools,.bottomtools{right:calc(8px + var(--safe-right))}.tool,.toolgroup button{width:40px}.sheet h1{font-size:18px}.sheet .primary{min-width:68px;padding:0 10px}.meta,.nearby{font-size:11px}}@media(orientation:landscape) and (max-height:600px){.top{max-width:410px}.tools{top:calc(10px + var(--safe-top))}.bottomtools{right:calc(12px + var(--safe-right));bottom:calc(38px + var(--safe-bottom));flex-direction:row;align-items:flex-end}.toolgroup{display:flex}.toolgroup button+button{border-top:0;border-left:1px solid #eee}.sheet{width:min(360px,47%);border-radius:14px 14px 0 0}.scale{left:auto;right:calc(12px + var(--safe-right));bottom:calc(4px + var(--safe-bottom))}.panel{max-height:90%}.toast{bottom:20px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><main id="app" aria-label="风息岛地图">
+<svg id="map" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="可拖动缩放旋转的风息岛地图">
+<defs>
+<pattern id="forestPattern" width="51" height="44" patternUnits="userSpaceOnUse"><path d="M3 22l3-5 3 5m16-15 3-5 3 5m9 29 3-5 3 5" stroke="#a7cc9b" stroke-width=".8" fill="none" opacity=".34"/></pattern>
+<clipPath id="landClip"><path d="M-2000-2000H2500V840C1300 790 1010 730 865 767C790 742 746 753 680 779C600 787 549 809 485 837C400 869 351 902 294 946C242 983 203 1014 140 1063C83 1103 24 1161-85 1250L-2000 2700Z"/></clipPath>
+<filter id="pinshadow" x="-70%" y="-50%" width="240%" height="250%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#195ab3" flood-opacity=".28"/></filter>
+<symbol id="i-surf" viewBox="0 0 20 20"><path d="M4 13c2-1.5 4-1.5 6 0s4 1.5 6 0M4 16c2-1.5 4-1.5 6 0s4 1.5 6 0M7 10l5-6m-4 1 5 3-2 4" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.4" cy="3.5" r="1.4" fill="white"/></symbol>
+<symbol id="i-bed" viewBox="0 0 20 20"><path d="M4 14V6m0 6h12v3m-12-5h12v3M7 8h7a2 2 0 0 1 2 2" stroke="white" stroke-width="1.6" stroke-linecap="round" fill="none"/><rect x="6" y="7" width="3" height="2.5" rx=".7" fill="white"/></symbol>
+<symbol id="i-food" viewBox="0 0 20 20"><path d="M5 4v5m3-5v5M6.5 4v12M5 9q1.5 2 3 0m5-5v12m0-12q4 3 0 6" stroke="white" fill="none" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-shop" viewBox="0 0 20 20"><rect x="5" y="7" width="10" height="9" rx="2" fill="none" stroke="white" stroke-width="1.5"/><path d="M7.5 8V6a2.5 2.5 0 0 1 5 0v2" stroke="white" stroke-width="1.5" fill="none"/></symbol>
+<symbol id="i-boat" viewBox="0 0 20 20"><path d="M4 11h12l-3 4H7zm4-1V6h4v4M4 17q3-2 6 0 3-2 6 0" stroke="white" stroke-width="1.3" fill="none" stroke-linejoin="round"/><path d="M8 6l2-3 2 3" fill="white"/></symbol>
+<symbol id="i-beach" viewBox="0 0 20 20"><path d="M10 16V6m-6 2q6-8 12 0zM6 16h9" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-gov" viewBox="0 0 20 20"><path d="M4 8l6-4 6 4zM5 15h10M7 9v5m3-5v5m3-5v5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 20 20"><path d="M5 6h9v5q0 3-4.5 3T5 11zm9 1h1a2 2 0 0 1 0 4h-1M4 16h12" fill="none" stroke="white" stroke-width="1.4" stroke-linecap="round"/></symbol>
+</defs>
+<rect id="sea" fill="#b9dff4" width="100%" height="100%"/>
+<g id="world">
+<path d="M-2000-2000H2500V840C1300 790 1010 730 865 767C790 742 746 753 680 779C600 787 549 809 485 837C400 869 351 902 294 946C242 983 203 1014 140 1063C83 1103 24 1161-85 1250L-2000 2700Z" fill="#f0f1eb" stroke="#9ed1e9" stroke-width="2"/>
+<g clip-path="url(#landClip)">
+<!-- The shoreline and forest boundary are schematic traces of the supplied satellite screenshot. -->
+<path d="M-200 1080Q-10 1035 75 989Q128 970 166 936Q203 902 263 876Q300 866 341 838Q386 809 423 792Q482 766 524 758Q572 743 626 736Q701 720 753 724Q808 724 865 765L1000 790L1100 1100L-200 1470Z" fill="#f5edcf"/>
+<path d="M-100 1170Q34 1113 119 1043Q218 978 294 924Q386 858 475 829Q582 786 683 766Q766 743 842 765" stroke="#f8f2dd" stroke-width="12" opacity=".8" fill="none"/>
+<g fill="#d5e9c8" stroke="#c8e0bd" stroke-width="1.1" stroke-linejoin="round">
+<path d="M-500-500H591L581 83 565 157 544 236 516 314 489 363 465 399 432 444 407 481 369 499 341 463 303 457 269 479 228 464 196 424 176 399 151 360 100 341 59 368 19 407-20 381-120 285-500 270Z"/>
+<path d="M611-500H1500V800L875 749 835 727 806 678 788 627 765 595 726 544 682 508 651 473 625 434 601 412 554 396 529 383 558 318 583 230 601 154Z"/>
+<path d="M-500 527L-30 533 29 568 61 603 38 657-7 697 28 745 88 793 132 798 160 818 183 852 169 902 142 939 95 963 25 998-80 1022-500 1100Z"/>
+<path d="M120 688L170 668 207 678 241 705 271 736 289 781 309 811 293 846 249 874 222 899 197 923 178 866 155 826 129 808 86 788 91 753Z"/>
+<path d="M397 545L414 527 433 542 451 579 478 602 500 614 501 648 465 670 435 658 402 632 381 602 358 581Z"/>
+<path d="M482 440L525 420 562 433 591 460 615 500 593 527 561 521 525 512 490 524 459 507Z"/>
+<path d="M177 532L194 506 219 493 251 504 272 535 244 553 208 552Z"/>
+<path d="M711 599L744 574 771 625 790 673 817 716 791 731 758 715 726 694Z"/>
+<path d="M315 766L339 762 366 791 389 809 362 833 328 838Z"/>
+</g>
+<g fill="#c9e2bf" opacity=".8">
+<path d="M-200 20H103L160 81 188 173 144 236 106 312 43 296-29 325-91 280-200 262Z"/><path d="M219-100H551L560 42 531 132 478 208 448 268 398 317 344 319 313 266 263 232 240 142Z"/><path d="M630 10L1000-80V452L826 465 767 411 702 364 658 295 609 256Z"/><path d="M711 433L831 450 916 554 925 719 839 708 797 640 762 581 729 540Z"/><path d="M-100 715L14 727 57 779 112 833 107 913 54 964-50 992-160 945Z"/><path d="M179 731L227 721 258 765 283 812 247 863 215 882 176 842 158 790Z"/>
+</g>
+<g fill="url(#forestPattern)" opacity=".65"><path d="M-500-500H584L569 184 492 364 384 498 294 454 172 420 70 350-500 430Z"/><path d="M610-500H1600V780L854 748 786 636 724 540 641 440 532 381 583 225Z"/><path d="M-500 700L83 788 174 856 140 938-500 1150Z"/></g>
+<path d="M302 239q21-17 47-6 13 7 15 24 17 26-8 38-24 20-50-1-25-11-22-31z" fill="#bbdce8" stroke="#acd1dc" stroke-width="1"/>
+<g fill="#e9e9e2" stroke="#e3e5dd" stroke-width="1">
+<path d="M56 621L90 548 149 505 197 480 243 467 289 478 329 511 352 550 308 581 275 605 223 657 160 700 104 714Z"/><path d="M455 597L490 575 520 545 568 540 605 569 630 583 665 577 696 613 719 675 728 715 683 736 611 741 559 749 500 738 452 703 419 676Z"/><path d="M279 660L311 624 346 631 387 668 417 706 453 742 461 775 414 799 378 786 341 750 301 723Z"/><path d="M40 666L75 644 106 679 92 724 57 754 19 732Z"/>
+</g>
+<!-- Individual building footprints; all locations approximated from visible roof groups. -->
+<g id="buildings" fill="#d6d9d4" stroke="#c7cbc5" stroke-width=".9" stroke-linejoin="round"></g>
+<g id="paths" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+<g id="roads" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+</g>
+<!-- A small fictional landing is placed near the yacht club for the scene; not a surveyed pier. -->
+<path d="M365 864L381 856 431 922 418 932 404 914 395 920 388 910 397 902Z" fill="#e6e8e5" stroke="#aabec4" stroke-width="1.8"/>
+<path d="M422 928l10 12" stroke="#aabec4" stroke-width="2.5" stroke-linecap="round"/>
+<g id="routeWorld" style="display:none"><path id="routeCase" fill="none" stroke="white" stroke-width="9" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/><path id="routeLine" fill="none" stroke="#347ef5" stroke-width="5.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/></g>
+</g>
+<g id="labels"></g><g id="gps" pointer-events="none"><circle r="24" fill="#3986ff" fill-opacity=".085" stroke="#3986ff" stroke-opacity=".35" stroke-width=".8"/><g id="heading"><path d="M0 0L-28 -50Q0 -65 28 -50Z" fill="#3986ff" fill-opacity=".18"/><path d="M0-16L-5-7 0-10 5-7Z" fill="#287bff"/></g><circle r="8.3" fill="#287bff" stroke="white" stroke-width="2.7"/><circle r="2" fill="#438eff" opacity=".5"/></g><g id="pins"></g>
+</svg>
+<div class="top"><form id="searchForm" class="searchbar" autocomplete="off"><button type="button" class="back" id="backBtn" aria-label="返回地图"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#333841" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5M8.5 12H20"/></svg></button><input id="query" type="search" enterkeyhint="search" placeholder="查找地点、公交、地铁" aria-label="搜索地点" spellcheck="false"><button type="button" id="clearBtn" class="clear" aria-label="清空搜索"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#d5d8dd"/><path d="m9 9 6 6m0-6-6 6" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg></button><button class="search-go" type="submit">搜索</button></form><div id="suggestions" class="suggestions" hidden></div></div>
+<div class="tools"><button id="compass" class="tool compass" aria-label="恢复正北"><span class="n">N</span><svg id="compassArrow" width="25" height="32" viewBox="0 0 25 32"><path d="M12.5 3 6 17l6.5-3.5L19 17Z" fill="#e85d60"/><path d="M12.5 29 6 17l6.5 3.5L19 17Z" fill="#b1b8c1"/></svg></button><button id="layerBtn" class="tool" aria-label="地图图层"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3d444c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="m3 9 9-6 9 6-9 6zm0 5 9 6 9-6"/></svg><span>图层</span></button></div>
+<div class="bottomtools"><div class="toolgroup"><button id="zoomIn" aria-label="放大"><svg width="23" height="23" viewBox="0 0 24 24" stroke="#454b55" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button><button id="zoomOut" aria-label="缩小"><svg width="23" height="23" viewBox="0 0 24 24" stroke="#454b55" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div><button id="locate" class="tool locate" aria-label="回到当前位置"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button></div>
+<button id="scaleBtn" class="scale" aria-label="地图比例尺"><span id="scaleText">50米</span><span id="scaleLine" class="scale-line"></span></button>
+<section class="sheet" id="sheet"><div class="handle" id="handle" role="button" tabindex="0" aria-label="展开地点详情"></div><div class="sheet-row"><div class="sheet-main"><h1 id="placeName">风南冲浪店</h1><div class="meta" id="meta"></div><div class="detail" id="detail" hidden></div></div><button class="primary" id="routeBtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="m12 2 10 10-10 10L2 12zM8 16v-6h8m-4-4 4 4-4 4"/></svg><span>路线</span></button></div><div id="nearby" class="nearby"></div></section>
+<div id="toast" class="toast" role="status"></div>
+<div id="layers" class="overlay" hidden><section class="panel"><div class="panel-head"><strong>地图图层</strong><button class="close" aria-label="关闭">✕</button></div><div class="layer-options"><button class="layer-option active" data-layer="standard"><svg viewBox="0 0 150 86" preserveAspectRatio="xMidYMid slice"><rect width="150" height="86" fill="#edf0e8"/><path d="M0 0h70L61 30 20 54H0z" fill="#cee4c3"/><path d="M150 23Q88 54 55 86h95z" fill="#b9dff4"/><path d="M0 75 74 28 101 0M42 51l50 15" fill="none" stroke="#d0d4cd" stroke-width="9"/><path d="M0 75 74 28 101 0M42 51l50 15" fill="none" stroke="white" stroke-width="6"/><g fill="#cbd0ca"><rect x="17" y="45" width="13" height="9"/><rect x="66" y="53" width="14" height="9"/><rect x="82" y="39" width="12" height="8"/></g><circle cx="51" cy="45" r="5" fill="#287bff" stroke="white"/></svg>标准地图</button><button class="layer-option" data-layer="simple"><svg viewBox="0 0 150 86" preserveAspectRatio="xMidYMid slice"><rect width="150" height="86" fill="#f0f1eb"/><path d="M0 0h70L61 30 20 54H0z" fill="#d5e9c8"/><path d="M150 23Q88 54 55 86h95z" fill="#b9dff4"/><path d="M0 75 74 28 101 0M42 51l50 15" stroke="white" stroke-width="6" fill="none"/><circle cx="51" cy="45" r="5" fill="#287bff" stroke="white"/></svg>简洁地图</button></div></section></div>
+<div id="settings" class="overlay" hidden><section class="panel"><div class="panel-head"><strong>拍摄控制</strong><button class="close" aria-label="关闭">✕</button></div><div class="setting"><span>初始拍摄画面</span><select id="scene"><option value="search">搜索风南冲浪店</option><option value="home">地图首页</option><option value="north">搜索风北冲浪店</option><option value="walk">步行路线预览</option><option value="close">两家冲浪店特写</option></select></div><label class="setting"><span>虚拟定位点</span><select id="position"><option value="junction">主路与支路岔口</option><option value="pier">临海码头附近</option><option value="beach">沙滩入口附近</option></select></label><label class="setting"><span>模拟朝向 <b id="angleText">0°</b></span><input type="range" id="angle" min="0" max="359" value="0"></label><label class="setting"><span>手机方向感应（默认开启）</span><input type="checkbox" id="sensor" checked></label><div class="setting"><span id="sensorState" role="status" style="font-size:12px;color:#626d7d">等待手机方向数据</span><button id="sensorCheck" type="button" style="color:#287bff;font-size:13px;font-weight:550">授权 / 检测</button></div><label class="setting"><span>方向响应</span><select id="responseMode"><option value="fast" selected>灵敏跟手（推荐）</option><option value="direct">直接响应（无滤波）</option><option value="steady">稳定防抖</option></select></label><div id="sensorDetail" style="font-size:12px;color:#626d7d;line-height:1.5;padding:9px 0" aria-live="off">尚未收到方向数据</div><label class="setting"><span>当前面向的地图方位（度）</span><input id="calAngle" type="number" min="0" max="359" value="0" inputmode="numeric"></label><div class="setting" style="justify-content:flex-end;gap:16px"><button type="button" id="clearCal" style="color:#69717c;font-size:13px">取消校准</button><button type="button" id="calibrate" style="background:#287bff;color:white;padding:9px 13px;border-radius:8px;font-weight:600">校准当前方向</button></div><p class="setting-note" style="margin:7px 0">0° 北、90° 东、180° 南、270° 西。以正常拍摄姿势面对已知地图方位，填写角度并校准；校准后优先保持相对转向基准，避免磁场干扰改变表演起始方向。直接响应可用于比较灵敏度。</p><label class="setting"><span>显示距离（米，0为自动）</span><input type="number" id="distance" min="0" max="9999" value="0" inputmode="numeric"></label><label class="setting"><span>显示蓝色定位点</span><input type="checkbox" id="showGPS" checked></label><label class="setting"><span>显示虚构码头</span><input type="checkbox" id="showPier" checked></label><label class="setting"><span>显示两店标签</span><input type="checkbox" id="showStores" checked></label><p class="setting-note">本地图基于提供的卫星截图重绘，距离、两家冲浪店和码头位置均为拍摄暂定值。方向感应默认开启，只改变定位光标朝向，不改变地图或虚拟位置。首次使用如需授权，请点地图定位按钮或此处授权 / 检测。优先利用连续相对姿态跟踪转向，绝对罗盘可用时辅助校正；仅有相对数据时首次方向是任意基准，请在拍摄前校准。拖动模拟朝向滑块会关闭方向感应。Android 应用优先使用原生方向传感器，无需定位权限；网页预览使用浏览器传感器。若无数据，可检测传感器或使用手动方向模式。此面板可连续点按比例尺五次打开。</p><button id="apply" class="reset-btn">应用并恢复拍摄画面</button><button id="closeSettings" class="hide-btn">返回地图（保留当前视角）</button></section></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.getElementById(s), NS='http://www.w3.org/2000/svg';
+const svg=(tag,attrs={},text)=>{let n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;return n;};
+const map=$('map'), world=$('world'), labels=$('labels'), pins=$('pins'), gps=$('gps');
+const palette={sport:'#49a2d2',bed:'#9a86d5',food:'#e29a59',shop:'#b789d4',boat:'#5a9fcf',beach:'#65ad77',gov:'#8595ac',coffee:'#c5936b'};
+// Road centerlines traced from the supplied image, in a common local plane (not surveyed coordinates).
+const mainRoad='M-440 1160 C-244 1012 -104 883 -5 817 S135 718 198 657 C249 610 291 583 337 551 C394 511 440 466 478 406 C525 331 551 245 573 143 Q590 64 604 -190';
+const majorRoads=[mainRoad];
+const localRoads=[
+'M-235 213 Q-64 300 21 376 T138 492 Q165 523 201 548 L244 575 Q283 597 314 621 C350 650 374 676 405 706 Q434 731 465 756',
+'M89 712 Q134 658 172 620 L224 568 Q246 546 268 525 L293 499',
+'M20 689 L65 650 109 616 143 578 178 542',
+'M102 569 L156 614 190 645 217 668',
+'M187 514 L222 543 259 572',
+'M315 622 Q300 652 274 680 L229 724',
+'M340 644 Q359 609 383 581 Q407 552 434 534',
+'M432 476 Q447 510 462 546 T495 606 Q510 639 524 674 L545 746',
+'M495 400 Q540 392 577 409 Q602 432 628 478 Q650 505 690 533 Q715 552 735 585',
+'M525 409 L526 463 Q521 501 541 538 Q555 566 573 595 Q585 626 588 665 L608 744',
+'M475 605 Q521 588 565 596 Q602 598 641 609 L701 605',
+'M546 679 Q580 663 615 662 L671 657 699 681',
+'M624 611 Q625 648 643 690 L653 735',
+'M647 710 Q659 710 672 708',
+'M696 607 Q699 653 717 699 L734 726',
+'M404 707 Q375 737 354 764 L378 821 389 852',
+'M465 756 Q504 761 545 746 L608 744 Q641 737 679 733 L734 726',
+'M169 742 Q195 710 229 724 L263 750',
+'M-20 414 Q46 448 71 486 L101 521',
+'M604 -30Q668 26 703 71 L753 126',
+'M735 585Q771 621 799 678 L848 738'];
+const smallPaths=['M246 575L274 541 315 519','M133 594L160 561 176 545','M-44 727L24 705 45 675','M170 817Q188 783 221 770','M271 736L296 783 324 817','M422 763L443 797 454 817','M495 706L484 738 476 769','M568 741L575 768','M641 735L644 758','M703 729L710 753','M333 806L346 838 355 861','M595 514Q630 535 651 557','M453 340L424 312 388 302','M225 372L274 404 298 457','M-55 958Q12 912 49 866','M770 470L810 515 840 577'];
+function buildRoads(){const r=$('roads');for(const d of smallPaths)$('paths').append(svg('path',{d,stroke:'#e6e7df','stroke-width':3.2,'stroke-dasharray':'5 3'}));for(const d of localRoads)r.append(svg('path',{d,stroke:'#cfd4cc','stroke-width':10}));for(const d of localRoads)r.append(svg('path',{d,stroke:'#fff','stroke-width':7.8}));for(const d of majorRoads)r.append(svg('path',{d,stroke:'#d8ceaf','stroke-width':18}));for(const d of majorRoads)r.append(svg('path',{d,stroke:'#fff3c5','stroke-width':14.5}));}
+// Roofs from visible building groups. Format: center x/y, width, depth, orientation, optional L-shape.
+const roofs=[
+[26,227,29,17,-20,1],[44,250,22,17,-25],[84,288,29,18,-29],[10,355,30,17,28],
+[162,532,42,28,32,1],[144,563,31,31,34],[177,574,36,24,35],[188,543,28,22,33],[207,521,26,20,37],[229,503,31,22,42],[255,513,22,28,-43],[278,491,28,27,43,1],[299,499,24,22,41],[321,523,31,23,42],[333,541,19,19,45],[277,542,25,15,40],[248,552,35,24,35],[224,583,27,18,39],[215,616,33,24,36],[180,631,37,27,36,1],[150,615,26,25,33],[129,595,27,24,34],[105,621,36,19,35],[94,637,23,19,-53],[77,658,21,15,-49],[102,675,27,20,35],[117,696,25,18,33],[69,704,29,22,35],[42,723,30,22,30],[51,748,24,17,-55],[25,768,23,16,30],
+[259,615,29,18,-43],[283,599,28,16,44],[305,590,20,14,33],[290,653,25,17,-38],[277,674,27,16,-37],[258,698,24,17,-37],[232,718,23,18,45],[310,687,24,20,42],[330,704,26,20,40],[344,721,34,25,42,1],[354,747,32,17,37],[372,755,25,22,43],[388,781,26,17,-43],[404,793,32,22,-43,1],[343,772,23,18,38],[362,810,22,14,-40],[391,826,23,16,-43],[316,825,17,16,-17],
+[541,449,27,23,-8],[544,472,24,19,-9],[504,500,40,18,-8,1],[513,523,22,16,-6],[567,500,17,17,5],[572,523,18,16,4],[557,564,24,22,-7],[521,559,30,18,-13],[486,595,37,19,-8],[497,617,24,16,-9],[473,627,22,17,-8],[482,655,27,18,34],[461,677,21,25,38],[438,663,29,18,42],[427,688,24,19,45],[448,712,24,18,45],[467,731,21,16,33],[494,733,25,15,-8],[511,704,24,19,-8],[539,713,31,23,-8,1],[558,729,21,14,-8],
+[589,562,22,18,-5],[617,575,25,23,-6],[637,569,22,17,-7],[665,583,27,19,-6],[686,596,23,20,5],[604,605,21,18,-6],[635,623,25,20,-6],[663,620,29,20,-4,1],[687,637,22,17,1],[579,627,23,22,-8],[554,642,29,19,-7],[596,654,20,18,-8],[615,682,27,20,-7],[583,693,19,21,-8],[567,714,22,18,-10],[624,712,26,23,-8],[650,695,28,20,-7,1],[675,705,23,19,-6],[696,713,20,15,-7],[722,708,18,18,-8],[608,734,25,12,-8],[660,726,24,13,-7],[687,735,22,13,-8],
+[708,552,18,15,32],[737,572,20,17,30],[779,611,22,15,35],[795,657,17,16,30],[805,692,24,19,-12],[96,498,27,15,-26],[119,480,28,18,-25],[145,461,18,16,-20],[202,449,21,19,34],[340,435,18,18,30],[367,458,20,16,42],[422,569,16,20,-22],[392,622,18,18,37],[407,641,23,16,42]
+];
+function buildBuildings(){const g=$('buildings');roofs.forEach(([x,y,w,h,a,l],i)=>{let p=l?`M${-w/2} ${-h/2}h${w}v${h*.63}h${-w*.38}v${h*.37}h${-w*.62}Z`:`M${-w/2} ${-h/2}h${w}v${h}h${-w}Z`;g.append(svg('path',{d:p,transform:`translate(${x} ${y}) rotate(${a})`,fill:i%7===0?'#cfd3cd':i%5===0?'#dee0db':'#d6d9d4'}));});}
+buildBuildings();buildRoads();
+const places=[
+{id:'south',name:'风南冲浪店',x:660,y:726,type:'sport',symbol:'surf',category:'运动健身',address:'风息岛 · 海岸巷南侧',rank:100},
+{id:'north',name:'风北冲浪店',x:650,y:695,type:'sport',symbol:'surf',category:'运动健身',address:'风息岛 · 海岸巷北侧（风南冲浪店对面）',rank:99},
+{id:'pier',name:'风息岛码头',x:389,y:852,type:'boat',symbol:'boat',category:'交通设施',address:'风息岛 · 临海街区',rank:90},
+{id:'club',name:'风息岛游艇俱乐部',x:367,y:805,type:'boat',symbol:'boat',category:'运动休闲',address:'风息岛 · 沙滩入口',rank:56},
+{id:'harbor',name:'风息Harbor民宿',x:548,y:653,type:'bed',symbol:'bed',category:'住宿服务',address:'风息岛 · 风南路',rank:72},
+{id:'garden',name:'海风小院',x:521,y:557,type:'bed',symbol:'bed',category:'民宿',address:'风息岛 · 听海巷',rank:65},
+{id:'shop',name:'阿牛家便利店',x:245,y:558,type:'shop',symbol:'shop',category:'便利店',address:'风息岛 · 环岛旅游公路',rank:78},
+{id:'listen',name:'听风花园民宿',x:301,y:659,type:'bed',symbol:'bed',category:'住宿服务',address:'风息岛 · 风南路',rank:62},
+{id:'seafood',name:'海的声音民宿餐厅',x:346,y:731,type:'food',symbol:'food',category:'餐饮服务',address:'风息岛 · 临海街区',rank:68},
+{id:'village',name:'风息村村民委员会',x:36,y:373,type:'gov',symbol:'gov',category:'政府机构',address:'风息岛 · 风息村',rank:45},
+{id:'muse',name:'栖风民宿',x:52,y:241,type:'bed',symbol:'bed',category:'民宿',address:'风息岛 · 风息村',rank:30},
+{id:'meal',name:'渔家小院',x:47,y:717,type:'food',symbol:'food',category:'餐饮服务',address:'风息岛 · 环岛旅游公路',rank:35},
+{id:'coffee',name:'听海咖啡',x:599,y:615,type:'coffee',symbol:'coffee',category:'咖啡厅',address:'风息岛 · 听海巷',rank:37}
+];
+const byId=id=>places.find(p=>p.id===id);
+const locs={junction:{x:324,y:627},pier:{x:381,y:822},beach:{x:463,y:759}};
+let W=0,H=0,base=1,cam={x:419,y:605,k:1,a:0},position='junction',selected='south',heading=0,showRoute=false,expanded=false,layer='standard',scene='search',distanceOverride=0,showGPS=true,showPier=true,showStores=true,orientationOn=true,initialized=false;
+const toRad=a=>a*Math.PI/180, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function center(){return {x:W/2,y:H*(W>H?0.47:0.45)};}
+function project(x,y){let c=center(),a=toRad(cam.a),dx=(x-cam.x)*cam.k,dy=(y-cam.y)*cam.k;return {x:c.x+dx*Math.cos(a)-dy*Math.sin(a),y:c.y+dx*Math.sin(a)+dy*Math.cos(a)};}
+function unproject(x,y){let c=center(),a=toRad(-cam.a),dx=x-c.x,dy=y-c.y;return {x:cam.x+(dx*Math.cos(a)-dy*Math.sin(a))/cam.k,y:cam.y+(dx*Math.sin(a)+dy*Math.cos(a))/cam.k};}
+function focusWorldAt(wx,wy,sx,sy){let a=toRad(-cam.a),c=center(),dx=sx-c.x,dy=sy-c.y;cam.x=clamp(wx-(dx*Math.cos(a)-dy*Math.sin(a))/cam.k,-200,1050);cam.y=clamp(wy-(dx*Math.sin(a)+dy*Math.cos(a))/cam.k,-120,1370);}
+function size(){let w=map.clientWidth,h=map.clientHeight;if(!w||!h)return;let old=base;W=w;H=h;base=clamp(Math.min(w/850,h/920),.29,1.15);map.setAttribute('viewBox',`0 0 ${W} ${H}`);if(!initialized){cam.k=base;initialized=true;}else cam.k=clamp(cam.k/old*base,base*.58,base*4.5);updateSheetSize();render();}
+function updateSheetSize(){const sh=$('sheet');$('app').style.setProperty('--sheet-height',`${sh.hidden?14:sh.offsetHeight}px`);}
+function drawText(parent,text,x,y,opts={}){let a={x,y,fill:opts.color||'#737b72','font-size':opts.size||12,'font-weight':opts.weight||400,'text-anchor':opts.anchor||'middle','dominant-baseline':'central',class:opts.cls||'area-text'};if(opts.angle!==undefined)a.transform=`rotate(${opts.angle} ${x} ${y})`;const el=svg('text',a,text);parent.append(el);return el;}
+function charWidth(t,sz){let n=0;for(const c of t)n+=c.charCodeAt(0)>255?sz:sz*.58;return n+3;}
+function intersects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function inside(r){let top=75,bottom=H-($('sheet').hidden?18:$('sheet').offsetHeight)-12;return r.x>=5&&r.x+r.w<=W-5&&r.y>=top&&r.y+r.h<=bottom;}
+function rectFor(x,y,w,h){return{x,y,w,h};}
+function visiblePlace(p){return (p.id!=='pier'||showPier)&&(showStores||!['north','south'].includes(p.id)||p.id===selected);}
+function render(){if(!W||!H)return;let c=center();world.setAttribute('transform',`translate(${c.x} ${c.y}) rotate(${cam.a}) scale(${cam.k}) translate(${-cam.x} ${-cam.y})`);$('compassArrow').style.transform=`rotate(${cam.a}deg)`;$('buildings').style.opacity=layer==='simple'?.12:1;$('paths').style.opacity=layer==='simple'?.25:1;world.querySelector(':scope > path:nth-last-of-type(2)').style.display=showPier?'':'none';world.querySelector(':scope > path:last-of-type').style.display=showPier?'':'none';
+let lp=project(locs[position].x,locs[position].y);gps.setAttribute('transform',`translate(${lp.x} ${lp.y})`);gps.style.display=showGPS?'':'none';$('heading').setAttribute('transform',`rotate(${heading+cam.a})`);
+labels.replaceChildren();pins.replaceChildren();const occupied=[];for(const sel of ['.tools','.bottomtools','.scale','.top','.sheet']){const el=document.querySelector(sel);if(el.hidden)continue;const r=el.getBoundingClientRect();if(r.width&&r.height)occupied.push(rectFor(r.left-4,r.top-4,r.width+8,r.height+8));}if(showGPS)occupied.push(rectFor(lp.x-12,lp.y-12,24,24));
+// Keep the two opposite storefronts at their actual local coordinates. At small scales
+// only the *icons* are separated slightly with leader lines; route and distance use true anchors.
+const pairIds=['south','north'], pairDisplay=new Map();
+const north=byId('north'),south=byId('south'),n=project(north.x,north.y),s=project(south.x,south.y);
+let dx=s.x-n.x,dy=s.y-n.y,d=Math.hypot(dx,dy)||1;
+const separate=visiblePlace(north)&&visiblePlace(south)?Math.max(0,(24-d)/2):0;
+for(const [p,a,sign] of [[north,n,-1],[south,s,1]]){
+ const q={x:a.x+sign*dx/d*separate,y:a.y+sign*dy/d*separate};
+ pairDisplay.set(p.id,{anchor:a,q});
+ if(visiblePlace(p)&&q.x>-25&&q.x<W+25&&q.y>62&&q.y<H-20)occupied.push(rectFor(q.x-11,q.y-11,22,22));
+}
+// POI label collision management: the two story-critical labels always get first priority.
+let list=places.filter(visiblePlace).sort((a,b)=>(b.id===selected?1000:b.rank)-(a.id===selected?1000:a.rank));
+for(let p of list){if(layer==='simple'&&p.rank<75&&p.id!==selected)continue;if(cam.k<base*.78&&p.rank<63&&p.id!==selected)continue;let paired=pairIds.includes(p.id),q=paired?pairDisplay.get(p.id).q:project(p.x,p.y),is=p.id===selected,critical=paired||is; if(q.x<-25||q.x>W+25||q.y<62||q.y>H-20)continue;
+let font=is?14:critical?12.5:11.3;let tw=charWidth(p.name,font),th=font+4;let tip=is&&!paired?30:0;
+let offsets=paired?(p.id==='north'?[[-tw/2,-th-14],[-tw-14,-th-3],[14,-th-3],[-tw-14,-th/2],[14,-th/2],[-tw/2,14]]:[[-tw/2,14],[-tw-14,3],[14,3],[-tw-14,-th/2],[14,-th/2],[-tw/2,-th-14]]):is?[[-tw/2,10],[-tw-13,-tip-5],[12,-tip-5],[-tw-12,4],[12,4],[-tw/2,-tip-24],[-tw-20,15],[-tw-22,27]]:p.id==='north'?[[-tw/2,-24],[-tw-12,-8],[12,-8],[-tw/2,14],[-tw-13,-23],[12,-23]]:[[12,-th/2],[-tw-12,-th/2],[-tw/2,-24],[-tw/2,12],[-tw-10,-22],[10,-22]];
+let box=null;for(let [dx,dy] of offsets){let r=rectFor(q.x+dx,q.y+dy,tw,th);if(inside(r)&&!occupied.some(o=>intersects(r,o))){box=r;break;}}
+if(!box&&critical){let dx=clamp(q.x-tw/2,6,W-tw-6),dy=clamp(q.y+(is?12:-28),76,H-($('sheet').hidden?18:$('sheet').offsetHeight)-th-10);let tries=[dy,dy-24,dy+25,dy-48,dy+49];for(let yy of tries){let r=rectFor(dx,yy,tw,th);if(inside(r)&&!occupied.some(o=>intersects(r,o))){box=r;break;}}}
+if(!box&&!critical)continue;
+let g=svg('g',{class:'poi',role:'button',tabindex:'0','aria-label':p.name,'data-id':p.id,'data-world-x':p.x,'data-world-y':p.y});g.addEventListener('click',e=>{e.stopPropagation();selectPlace(p.id,false);});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectPlace(p.id,false);}});g.addEventListener('pointerdown',e=>e.stopPropagation());
+if(paired){const a=pairDisplay.get(p.id).anchor;if(Math.hypot(a.x-q.x,a.y-q.y)>.75)g.append(svg('path',{d:`M${a.x} ${a.y}L${q.x} ${q.y}`,stroke:'#5191d9','stroke-width':1.15,'stroke-linecap':'round'}),svg('circle',{cx:a.x,cy:a.y,r:1.8,fill:'#5191d9'}));}
+let marker=svg('g',{transform:`translate(${q.x} ${q.y})`,'data-marker':p.id});if(is&&paired){marker.append(svg('circle',{r:10.5,fill:'#287bff',stroke:'#fff','stroke-width':2,filter:'url(#pinshadow)'}));marker.append(svg('text',{x:0,y:.5,fill:'white','font-size':12,'font-weight':700,'text-anchor':'middle','dominant-baseline':'central',style:'stroke:none'},'1'));}else if(is){marker.append(svg('path',{d:'M0 2 C-4-4-14-12-14-23 A14 14 0 1 1 14-23 C14-12 4-4 0 2Z',fill:'#287bff',stroke:'#fff','stroke-width':1.8,filter:'url(#pinshadow)'}));marker.append(svg('text',{x:0,y:-22,fill:'white','font-size':15,'font-weight':700,'text-anchor':'middle','dominant-baseline':'central',style:'stroke:none'},'1'));occupied.push(rectFor(q.x-15,q.y-38,30,40));}else{marker.append(svg('circle',{r:7.6,fill:palette[p.type],stroke:'white','stroke-width':1.2}));marker.append(svg('use',{href:`#i-${p.symbol}`,x:-6.4,y:-6.4,width:12.8,height:12.8}));occupied.push(rectFor(q.x-8,q.y-8,16,16));}g.append(marker);
+if(box){occupied.push(box);let color=is?'#2468c6':critical?'#377ca6':p.type==='bed'?'#8276a6':p.type==='beach'?'#598c63':p.type==='food'||p.type==='coffee'?'#a57c52':p.type==='shop'?'#9269b1':'#647e93';g.append(svg('rect',{x:box.x-4,y:box.y-4,width:box.w+8,height:box.h+8,fill:'transparent'}));drawText(g,p.name,box.x+box.w/2,box.y+box.h/2,{color,size:font,weight:is?650:critical?550:400,cls:'poi-text'});}
+(is?pins:labels).append(g);
+}
+const areas=[{x:260,y:335,t:'风息村',sz:14,col:'#657a62',r:0},{x:740,y:359,t:'风息岭',sz:13,col:'#82a078',r:0},{x:96,y:897,t:'防风林',sz:11,col:'#82a078',r:0},{x:443,y:1050,t:'风 息 湾',sz:19,col:'#75abc9',r:0,water:true},{x:200,y:165,t:'风息岛',sz:20,col:'#71966b',r:0},{x:470,y:886,t:'',sz:11,col:'#a49164',r:-26}];
+const roadLabels=[{x:500,y:373,t:'环岛旅游公路',angle:-61,sz:11.3},{x:110,y:724,t:'环岛旅游公路',angle:-38,sz:11.3},{x:361,y:665,t:'风南路',angle:41,sz:10.5},{x:549,y:489,t:'听海巷',angle:63,sz:10.5},{x:649,y:604,t:'海岸巷',angle:9,sz:10.2},{x:115,y:470,t:'风息村路',angle:43,sz:10.2}];
+for(let a of [...areas,...roadLabels]){if(!a.t)continue;if(cam.k<base*.8&&a.angle!==undefined&&a.t!=='环岛旅游公路')continue;let p=project(a.x,a.y),tw=charWidth(a.t,a.sz),r=rectFor(p.x-tw/2,p.y-a.sz/2,tw,a.sz);if(!inside(r)||occupied.some(o=>intersects(r,o)))continue;let angle=(a.angle??a.r??0)+(a.angle!==undefined?cam.a:0);if(angle>90||angle<-90)angle=(angle+180)%360-180;if(angle>90)angle-=180;if(angle<-90)angle+=180;drawText(labels,a.t,p.x,p.y,{size:a.sz,color:a.col||'#8b815f',angle,weight:a.t==='风息岛'?500:400,cls:a.water?'water-text':a.angle!==undefined?'road-text':'area-text'});occupied.push(r);}
+let metersPerPixel=.6/cam.k,choices=[10,20,50,100,200,500,1000],m=choices.reduce((a,b)=>Math.abs(b/metersPerPixel-65)<Math.abs(a/metersPerPixel-65)?b:a);$('scaleText').textContent=m>=1000?`${m/1000}公里`:`${m}米`;$('scaleLine').style.width=`${m/metersPerPixel}px`;
+$('routeWorld').style.display=showRoute&&selected?'':'none';if(showRoute&&selected){let d=routePath(selected);$('routeLine').setAttribute('d',d);$('routeCase').setAttribute('d',d);}
+}
+function distance(p){if(distanceOverride>0&&p.id==='south')return distanceOverride;let l=locs[position];return Math.max(10,Math.round(Math.hypot(p.x-l.x,p.y-l.y)*.6/10)*10);}
+function distText(d){return d>=1000?(d/1000).toFixed(1)+'公里':d+'米';}
+function routePath(id){let l=locs[position],p=byId(id);if(!p)return '';if(['south','north','harbor','coffee','garden'].includes(id)){let a=position==='junction'?`M${l.x} ${l.y}L350 650 405 706 465 756`:position==='pier'?`M${l.x} ${l.y}L354 764 405 706 465 756`:`M${l.x} ${l.y}L465 756`;return `${a} Q504 761 545 746 L608 744 653 735 ${['south','north'].includes(id)?'L647 710 ':''}L${p.x} ${p.y}`;}return `M${l.x} ${l.y}L${p.x} ${p.y}`;}
+function updateSheet(){const p=byId(selected),s=$('sheet');if(!p){s.hidden=true;updateSheetSize();return;}s.hidden=false;$('placeName').textContent=p.name;const d=distance(p);$('meta').replaceChildren();if(showRoute){const rt=document.createElement('span');rt.className='route-info';let b=document.createElement('b');b.textContent=Math.max(1,Math.ceil(d*1.35/75))+'分钟';rt.append(b,` · 步行约${distText(Math.round(d*1.35/10)*10)}`);$('meta').append(rt);}else{for(let [i,t] of [p.category,`距您约${distText(d)}`].entries()){if(i){let sep=document.createElement('span');sep.className='sep';sep.textContent='·';$('meta').append(sep);}let sp=document.createElement('span');sp.textContent=t;$('meta').append(sp);}}
+$('detail').textContent=p.address;$('detail').hidden=!expanded;$('routeBtn').querySelector('span').textContent=showRoute?'退出':'路线';let n=$('nearby');n.replaceChildren();if(['south','north'].includes(p.id)&&!showRoute&&showStores){let other=byId(p.id==='south'?'north':'south');n.append('附近：');let b=document.createElement('button');b.textContent=other.name;b.addEventListener('click',()=>selectPlace(other.id,false));n.append(b);}else if(showRoute){n.textContent='步行路线预览 · 风南路';}else n.textContent=p.address;updateSheetSize();}
+function defaultCamera(close=false){cam.a=0;cam.x=close?645:435;cam.y=close?706:605;cam.k=base*(close?3.6:1);}
+function selectPlace(id,focus=true){const p=byId(id);if(!p)return;selected=id;showRoute=false;expanded=false;$('query').value=p.name;$('suggestions').hidden=true;$('query').blur();if(focus){let q=project(p.x,p.y);if(q.x<65||q.x>W-65||q.y<100||q.y>H-170){cam.x=p.x;cam.y=p.y;}}updateSheet();render();}
+function setHome(){selected=null;showRoute=false;expanded=false;$('query').value='';$('query').blur();$('suggestions').hidden=true;updateSheet();render();}
+function resetScene(){defaultCamera(scene==='close');showRoute=false;expanded=false;if(scene==='home')setHome();else{selectPlace(scene==='north'?'north':'south',false);showRoute=scene==='walk';updateSheet();render();}}
+function zoom(factor,sx=center().x,sy=center().y){let p=unproject(sx,sy);cam.k=clamp(cam.k*factor,base*.58,base*4.5);focusWorldAt(p.x,p.y,sx,sy);render();}
+const pointers=new Map();let moved=false,prev=null,lastTap=0;
+function point(e){let r=map.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function snapshot(){let p=[...pointers.values()];if(p.length===1)return{n:1,x:p[0].x,y:p[0].y};if(p.length>=2){let a=p[0],b=p[1];return{n:2,x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(5,Math.hypot(b.x-a.x,b.y-a.y)),a:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI};}return null;}
+map.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();if(!pointers.size)moved=false;pointers.set(e.pointerId,point(e));try{map.setPointerCapture(e.pointerId);}catch(_){}prev=snapshot();map.classList.add('drag');});
+map.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,point(e));let n=snapshot();if(!prev||n.n!==prev.n){prev=n;return;}let distanceMoved=Math.hypot(n.x-prev.x,n.y-prev.y);if(n.n===2||distanceMoved>1)moved=true;let p=unproject(prev.x,prev.y);if(n.n===2){cam.k=clamp(cam.k*n.d/prev.d,base*.58,base*4.5);let delta=((n.a-prev.a+540)%360)-180;cam.a=((cam.a+delta+540)%360)-180;}focusWorldAt(p.x,p.y,n.x,n.y);prev=n;render();});
+function endPointer(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);prev=snapshot();if(!pointers.size){map.classList.remove('drag');if(!moved&&e.type==='pointerup'){let now=Date.now();if(now-lastTap<300){let p=point(e);zoom(1.35,p.x,p.y);lastTap=0;}else lastTap=now;if(!$('suggestions').hidden){$('suggestions').hidden=true;$('query').blur();}}}}
+map.addEventListener('pointerup',endPointer);map.addEventListener('pointercancel',endPointer);map.addEventListener('lostpointercapture',endPointer);map.addEventListener('wheel',e=>{e.preventDefault();let p=point(e);zoom(Math.exp(-e.deltaY*.0016),p.x,p.y);},{passive:false});
+$('zoomIn').addEventListener('click',()=>zoom(1.35));$('zoomOut').addEventListener('click',()=>zoom(1/1.35));$('compass').addEventListener('click',()=>{cam.a=0;render();});$('locate').addEventListener('click',()=>{let l=locs[position];cam.x=l.x;cam.y=l.y;render();if(orientationOn&&!lastSensorAt)enableOrientation(true);});
+function suggestions(){let q=$('query').value.trim().toLowerCase(),a=places.filter(p=>visiblePlace(p)&&(!q||(p.name+' '+p.category+' '+p.address).toLowerCase().includes(q))).sort((a,b)=>b.rank-a.rank).slice(0,7),s=$('suggestions');s.replaceChildren();if(!a.length){let empty=document.createElement('div');empty.className='empty';empty.textContent='没有找到相关地点';s.append(empty);}for(const p of a){let b=document.createElement('button');b.className='suggestion';b.type='button';let ico=document.createElement('span');ico.className='sicon';let icon=svg('svg',{width:18,height:18,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.7});icon.append(svg('path',{d:'M12 21s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12Z'}),svg('circle',{cx:12,cy:9,r:2.5}));ico.append(icon);let tx=document.createElement('span');tx.textContent=p.name;let sm=document.createElement('small');sm.textContent=`${p.category} · ${distText(distance(p))}`;tx.append(sm);let ar=document.createElement('span');ar.className='goarrow';ar.textContent='›';b.append(ico,tx,ar);b.addEventListener('click',()=>selectPlace(p.id,true));s.append(b);}s.hidden=false;}
+$('query').addEventListener('focus',suggestions);$('query').addEventListener('input',suggestions);$('query').addEventListener('keydown',e=>{if(e.key==='Escape'){$('suggestions').hidden=true;$('query').blur();}});$('searchForm').addEventListener('submit',e=>{e.preventDefault();let q=$('query').value.trim().toLowerCase();let p=places.find(p=>p.name.toLowerCase()===q)||places.filter(p=>visiblePlace(p)&&p.name.toLowerCase().includes(q)).sort((a,b)=>b.rank-a.rank)[0];if(q&&p)selectPlace(p.id,true);else suggestions();});$('clearBtn').addEventListener('click',()=>{$('query').value='';$('query').focus();suggestions();});$('backBtn').addEventListener('click',()=>{if(showRoute){showRoute=false;updateSheet();render();}else setHome();});
+$('routeBtn').addEventListener('click',()=>{if(!selected)return;showRoute=!showRoute;updateSheet();render();});$('handle').addEventListener('click',()=>{expanded=!expanded;updateSheet();render();});$('handle').addEventListener('keydown',e=>{if(e.key==='Enter')$('handle').click();});
+function openOverlay(id){$(id).hidden=false; $('suggestions').hidden=true; $('query').blur();if(id==='settings'){paintHeading();updateDiagnostics(true);}}document.querySelectorAll('.overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)o.hidden=true;});o.querySelector('.close').addEventListener('click',()=>o.hidden=true);});$('layerBtn').addEventListener('click',()=>openOverlay('layers'));document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{layer=b.dataset.layer;document.querySelectorAll('[data-layer]').forEach(a=>a.classList.toggle('active',a===b));$('layers').hidden=true;render();}));
+let tapCount=0,tapTimer,toastTimer;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1700);}
+$('scaleBtn').addEventListener('click',()=>{clearTimeout(tapTimer);tapCount++;if(tapCount>=5){tapCount=0;openOverlay('settings');}else tapTimer=setTimeout(()=>tapCount=0,1600);});
+// High-response heading tracking: tilt-compensated yaw + relative/absolute fusion.
+const normHeading=a=>((a%360)+360)%360;
+const angleDelta=(a,b)=>((a-b+540)%360)-180;
+let lastSensorAt=0,lastAbsoluteAt=0,sensorMode='',sensorFrame=0,sensorTarget=heading,sensorTimer=0,requesting=false,permissionOK=false;
+let estimate=heading,estimateReady=false,activeRaw=null,lastRelativeAt=-Infinity,lastTurnAt=-Infinity;
+let absoluteSample=null,calibrated=false,calibrationOffset=0,trackingBaseKnown=false;
+let responseMode='fast',lastPaintAt=0,lastDiagnosticsAt=-Infinity,eventPeriod=0,lastCorrectionAt=0;
+let nativeActive=false,nativeStarting=false,nativeListener=null,nativeSource='',nativeLastAt=0,nativeGeneration=0;
+const nativePlugin=()=>window.Capacitor?.Plugins?.FengxiHeading||null;
+const runningNative=()=>!!window.Capacitor?.isNativePlatform?.()||!!nativePlugin();
+function acceptNative(data){
+ if(!orientationOn||!nativeActive)return;
+ if(data.reset){activeRaw=null;sensorMode='';lastRelativeAt=-Infinity;nativeLastAt=0;return;}
+ if(!finite(data.heading))return;
+ const now=performance.now(),raw=normHeading(data.heading+screenAngle());
+ nativeSource=data.source||'rotation';nativeLastAt=now;
+ if(data.kind==='relative')acceptRelative(raw,now);
+ else if(data.kind==='absolute'){
+  const accuracy=finite(data.accuracy)&&data.accuracy>=0?data.accuracy:null;
+  const sample={raw,accuracy,good:data.reliable!==false&&(accuracy===null||accuracy<=35),at:now};
+  absoluteSample=sample;lastAbsoluteAt=now||.01;acceptAbsolute(sample,now);
+ }
+}
+async function startNative(){
+ const plugin=nativePlugin();if(!plugin)return false;
+ if(nativeActive&&!nativeStarting)return true;
+ if(nativeStarting)return true;
+ const generation=++nativeGeneration;nativeStarting=true;nativeActive=true;nativeSource='';
+ try{
+  if(!nativeListener)nativeListener=await plugin.addListener('heading',acceptNative);
+  if(generation!==nativeGeneration||!orientationOn){nativeActive=false;return false;}
+  const result=await plugin.start({});
+  if(generation!==nativeGeneration||!orientationOn){nativeActive=false;await plugin.stop({});return false;}
+  nativeActive=!!result.supported;return nativeActive;
+ }catch(err){nativeActive=false;console.warn('Native heading unavailable',err);return false;}
+ finally{nativeStarting=false;}
+}
+function stopNative(){
+ nativeGeneration++;nativeActive=false;nativeSource='';nativeLastAt=0;
+ const plugin=nativePlugin();if(plugin)Promise.resolve(plugin.stop({})).catch(()=>{});
+}
+// Native WebView status/navigation bars are system-owned; do not render a fake status bar.
+
+const needsPermission=()=>typeof window.DeviceOrientationEvent?.requestPermission==='function';
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+function sensorStatus(t){const el=$('sensorState');if(el.textContent!==t)el.textContent=t;}
+function screenAngle(){return Number(window.screen?.orientation?.angle??window.orientation??0)||0;}
+// Closest horizontal rotation of Rz(alpha) Rx(beta) Ry(gamma).
+// Unlike using alpha alone, yaw remains defined through typical upright holding poses.
+function poseHeading(e){
+ if(!finite(e.alpha))return null;
+ if(!finite(e.beta)||!finite(e.gamma))return normHeading(-e.alpha+screenAngle());
+ const a=toRad(e.alpha),b=toRad(e.beta),g=toRad(e.gamma),sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b),sg=Math.sin(g),cg=Math.cos(g);
+ const r11=ca*cg-sa*sb*sg,r21=sa*cg+ca*sb*sg,r12=-sa*cb,r22=ca*cb;
+ const x=r12-r21,y=r11+r22;
+ if(Math.hypot(x,y)<.08)return null; // screen nearly face-down: horizontal twist is ambiguous
+ return normHeading(Math.atan2(x,y)*180/Math.PI+screenAngle());
+}
+function paintHeading(){
+ $('heading').setAttribute('transform',`rotate(${heading+cam.a})`);
+ if(!$('settings').hidden){let d=Math.round(normHeading(heading))%360;$('angle').value=d;$('angleText').textContent=d+'°';}
+}
+function updateDiagnostics(force=false){
+ if($('settings').hidden)return;const now=performance.now();if(!force&&now-lastDiagnosticsAt<250)return;lastDiagnosticsAt=now;
+ if(!orientationOn||!estimateReady){$('sensorDetail').textContent=orientationOn?'尚未收到方向数据':'手动方向模式';return;}
+ let freq=eventPeriod>0?` · 数据约 ${Math.round(1000/eventPeriod)} Hz`:'';
+ let acc=absoluteSample&&finite(absoluteSample.accuracy)?` · 罗盘报告误差约 ${Math.round(absoluteSample.accuracy)}°`:'';
+ let basis=calibrated?'已手动校准':trackingBaseKnown?'自动方向基准':'相对基准，建议校准';
+ let src=(nativeActive?'Android 原生 · ':'浏览器 · ')+(sensorMode==='relative'?'相对姿态跟踪':'绝对方向跟踪');
+ $('sensorDetail').textContent=`${src} · ${basis}${freq}${acc} · 当前 ${Math.round(normHeading(heading))%360}°`;
+}
+function stopHeadingFrame(){if(sensorFrame)cancelAnimationFrame(sensorFrame);sensorFrame=0;lastPaintAt=0;}
+function animateHeading(t){
+ sensorFrame=0;if(!orientationOn)return;
+ const d=angleDelta(sensorTarget,heading),dt=lastPaintAt?clamp(t-lastPaintAt,1,40):16.7;lastPaintAt=t;
+ const tau=responseMode==='steady'?(Math.abs(d)>5?48:135):(Math.abs(d)>2?12:54);
+ heading=normHeading(heading+(responseMode==='direct'||Math.abs(d)<.045?d:d*(1-Math.exp(-dt/tau))));paintHeading();updateDiagnostics();
+ if(Math.abs(angleDelta(sensorTarget,heading))>.045)sensorFrame=requestAnimationFrame(animateHeading);else{heading=sensorTarget;paintHeading();lastPaintAt=0;}
+}
+function pushHeading(immediate=false){
+ sensorTarget=normHeading(estimate+calibrationOffset);
+ const d=angleDelta(sensorTarget,heading);
+ if(immediate||responseMode==='direct'){stopHeadingFrame();heading=sensorTarget;paintHeading();}
+ else{
+  // Moving: respond at event arrival, not only on a later animation frame.
+  if(responseMode==='fast'&&Math.abs(d)>2){heading=normHeading(heading+d*.88);paintHeading();}
+  if(!sensorFrame&&Math.abs(angleDelta(sensorTarget,heading))>.045)sensorFrame=requestAnimationFrame(animateHeading);
+ }
+ updateDiagnostics(immediate);
+}
+function markSample(now,mode){
+ if(lastSensorAt&&sensorMode===mode){const dt=now-lastSensorAt;if(dt>=2&&dt<1000)eventPeriod=eventPeriod?eventPeriod*.85+dt*.15:dt;}else eventPeriod=0;
+ lastSensorAt=now||.01;sensorMode=mode;clearTimeout(sensorTimer);
+ let msg=(nativeActive?'原生：':'已连接：')+(mode==='relative'?'灵敏相对姿态跟踪':'绝对方向跟踪');
+ if(calibrated)msg+='（已校准）';else if(mode==='relative'&&!trackingBaseKnown)msg+='（建议校准）';
+ sensorStatus(msg);
+}
+function acceptRelative(raw,now){
+ const first=!estimateReady;
+ if(first){estimate=absoluteSample&&now-absoluteSample.at<1200&&absoluteSample.good?absoluteSample.raw:heading;trackingBaseKnown=!!(absoluteSample&&now-absoluteSample.at<1200&&absoluteSample.good);estimateReady=true;}
+ if(sensorMode==='relative'&&activeRaw!==null){const d=angleDelta(raw,activeRaw);estimate=normHeading(estimate+d);if(Math.abs(d)>.7)lastTurnAt=now;}
+ activeRaw=raw;lastRelativeAt=now;markSample(now,'relative');pushHeading(first);
+}
+function acceptAbsolute(sample,now){
+ if(!sample)return;const first=!estimateReady;
+ // While frequent relative samples arrive, keep their low-latency angular changes.
+ if(sensorMode==='relative'&&now-lastRelativeAt<220){
+  const dt=lastCorrectionAt?clamp(now-lastCorrectionAt,0,100):16.7;lastCorrectionAt=now;
+  if(!calibrated&&sample.good&&now-lastTurnAt>160){
+   const error=angleDelta(sample.raw,estimate);
+   estimate=normHeading(estimate+error*(1-Math.exp(-dt/950)));
+   if(Math.abs(error)<3)trackingBaseKnown=true;
+   pushHeading();
+  }
+  return;
+ }
+ if(first){estimate=sample.raw;estimateReady=true;trackingBaseKnown=sample.good;}
+ else if(calibrated){if(sensorMode==='absolute'&&activeRaw!==null)estimate=normHeading(estimate+angleDelta(sample.raw,activeRaw));}
+ else{estimate=sample.raw;trackingBaseKnown=sample.good;}
+ activeRaw=sample.raw;markSample(now,'absolute');pushHeading(first);
+}
+function orientation(e){
+ if(!orientationOn||nativeActive||nativeStarting)return;const now=performance.now(),raw=poseHeading(e),isAbsolute=e.absolute===true||e.type==='deviceorientationabsolute';
+ let sample=null;
+ // On iOS webkitCompassHeading supplies a magnetic reference; alpha may be relative.
+ if(finite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0&&!(finite(e.webkitCompassAccuracy)&&e.webkitCompassAccuracy<0)){
+  const accuracy=finite(e.webkitCompassAccuracy)?e.webkitCompassAccuracy:null;
+  sample={raw:normHeading(e.webkitCompassHeading+screenAngle()),accuracy,good:accuracy===null||accuracy<=35,at:now};
+ }else if(isAbsolute&&raw!==null){sample={raw,accuracy:null,good:true,at:now};}
+ if(sample){absoluteSample=sample;lastAbsoluteAt=now||.01;}
+ if(raw!==null&&!isAbsolute)acceptRelative(raw,now);
+ if(sample)acceptAbsolute(sample,now);
+}
+window.addEventListener('deviceorientation',orientation,{passive:true});
+window.addEventListener('deviceorientationabsolute',orientation,{passive:true});
+function resetSensorAnchor(){
+ lastSensorAt=0;lastAbsoluteAt=0;lastRelativeAt=-Infinity;lastTurnAt=-Infinity;sensorMode='';activeRaw=null;absoluteSample=null;estimateReady=false;trackingBaseKnown=false;estimate=heading;calibrationOffset=0;calibrated=false;sensorTarget=heading;lastCorrectionAt=0;eventPeriod=0;stopHeadingFrame();clearTimeout(sensorTimer);updateDiagnostics(true);
+}
+function disableOrientation(){orientationOn=false;stopNative();resetSensorAnchor();$('sensor').checked=false;sensorStatus('已关闭：手动模拟朝向');}
+function waitForSensor(notify){clearTimeout(sensorTimer);if(lastSensorAt){if(notify)toast('方向感应已连接');updateDiagnostics(true);return;}sensorStatus('等待手机方向数据，请转动手机');sensorTimer=setTimeout(()=>{if(!orientationOn||lastSensorAt)return;let t=nativeActive?'原生传感器暂未返回数据，请转动手机或关闭感应手动控制':window.isSecureContext?'未收到方向数据，请检查浏览器权限及设备传感器':'未收到方向数据，浏览器可能要求 HTTPS';sensorStatus(t);if(notify)toast(t);},2200);if(notify)toast('请转动手机，检测方向感应');}
+async function enableOrientation(notify=false){
+ if(requesting)return;orientationOn=true;$('sensor').checked=true;
+ if(nativePlugin()){
+  if(nativeActive&&!nativeStarting&&lastSensorAt){waitForSensor(notify);return;}
+  const ok=await startNative();if(!orientationOn)return;
+  if(ok){waitForSensor(notify);return;}
+  sensorStatus('原生传感器不可用，尝试浏览器方向感应');
+ }
+ if(!window.DeviceOrientationEvent){sensorStatus('当前浏览器未提供方向感应接口');if(notify)toast('当前浏览器不支持，请尝试系统浏览器');return;}
+ if(lastSensorAt){waitForSensor(notify);return;}
+ if(needsPermission()&&!permissionOK){
+  if(!notify){sensorStatus('待授权：点击地图定位按钮或授权 / 检测');return;}
+  requesting=true;
+  try{let p=await window.DeviceOrientationEvent.requestPermission(true);permissionOK=p==='granted';if(!permissionOK){sensorStatus('方向权限未允许，请在浏览器设置中开启');toast('未获得方向感应权限');return;}}
+  catch(_){sensorStatus('无法请求方向权限，请尝试 HTTPS 系统浏览器');toast('无法获取方向感应权限');return;}
+  finally{requesting=false;}
+ }
+ waitForSensor(notify);
+}
+$('sensor').addEventListener('change',()=>{$('sensor').checked?enableOrientation(true):disableOrientation();});
+$('sensorCheck').addEventListener('click',()=>{enableOrientation(true);});
+$('responseMode').addEventListener('change',()=>{responseMode=$('responseMode').value;if(estimateReady)pushHeading(responseMode==='direct');});
+$('calibrate').addEventListener('click',()=>{
+ if(!orientationOn||!estimateReady){toast('请先连接方向感应并转动手机');return;}
+ const value=$('calAngle').value;if(value.trim()===''||!Number.isFinite(Number(value))){toast('请填写有效的地图方位角');return;}
+ calibrationOffset=angleDelta(normHeading(Number(value)),estimate);calibrated=true;pushHeading(true);sensorStatus('已连接：已手动校准方向');toast('已校准当前方向');
+});
+$('clearCal').addEventListener('click',()=>{
+ calibrated=false;calibrationOffset=0;
+ if(estimateReady){if(absoluteSample&&absoluteSample.good&&performance.now()-absoluteSample.at<1500){estimate=absoluteSample.raw;trackingBaseKnown=true;}else trackingBaseKnown=false;pushHeading(true);}
+ if(orientationOn)sensorStatus(estimateReady?'已取消手动校准':'等待手机方向数据');updateDiagnostics(true);toast('已恢复自动方向基准');
+});
+$('angle').addEventListener('input',()=>{const value=Number($('angle').value);disableOrientation();heading=value;estimate=heading;sensorTarget=heading;paintHeading();});
+// Apply screen-axis adjustment once when the screen orientation changes.
+let previousScreenAngle=screenAngle();function onScreenChange(){const a=screenAngle();if(a===previousScreenAngle)return;const delta=angleDelta(a,previousScreenAngle);previousScreenAngle=a;if(activeRaw!==null)activeRaw=normHeading(activeRaw+delta);if(absoluteSample)absoluteSample.raw=normHeading(absoluteSample.raw+delta);if(estimateReady){estimate=normHeading(estimate+delta);pushHeading(true);}}
+window.screen?.orientation?.addEventListener('change',onScreenChange);window.addEventListener('orientationchange',onScreenChange);
+$('apply').addEventListener('click',()=>{scene=$('scene').value;position=$('position').value;if(!orientationOn)heading=Number($('angle').value);distanceOverride=clamp(Number($('distance').value)||0,0,9999);showGPS=$('showGPS').checked;showPier=$('showPier').checked;showStores=$('showStores').checked;$('settings').hidden=true;resetScene();toast('已恢复拍摄画面');});$('closeSettings').addEventListener('click',()=>$('settings').hidden=true);
+window.addEventListener('resize',size);if(window.visualViewport)window.visualViewport.addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(()=>{updateSheetSize();render();}).observe($('sheet'));
+size();resetScene();enableOrientation(false);
+</script>
+</body></html>

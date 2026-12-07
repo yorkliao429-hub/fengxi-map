@@ -1,0 +1,16 @@
+{
+  "name": "fengxi-prop-map",
+  "version": "1.3.0",
+  "private": true,
+  "description": "风息岛影视道具离线地图，Android Capacitor 版本",
+  "engines": {"node": ">=20 <23"},
+  "scripts": {
+    "test": "node scripts/verify-web.mjs && node --test tests/map.test.mjs",
+    "build": "node scripts/verify-web.mjs",
+    "android:prepare": "node scripts/prepare-android.mjs",
+    "android:debug": "node scripts/build-android.mjs",
+    "android:open": "cap open android"
+  },
+  "dependencies": {"@capacitor/android": "7.6.11", "@capacitor/core": "7.6.11"},
+  "devDependencies": {"@capacitor/cli": "7.6.11"}
+}

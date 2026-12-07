@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const html = readFileSync(resolve(root, 'www/index.html'), 'utf8');
+const config = JSON.parse(readFileSync(resolve(root, 'capacitor.config.json'), 'utf8'));
+const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+assert.equal(config.webDir, 'www');
+assert(!('url' in (config.server || {})), 'Remote server URL prohibited');
+assert.equal(config.server.hostname, 'localhost');
+assert.equal(config.server.androidScheme, 'https');
+assert.equal(config.server.cleartext, false);
+assert.equal(config.plugins.CapacitorHttp.enabled, false);
+assert.equal(pkg.dependencies['@capacitor/core'], pkg.dependencies['@capacitor/android']);
+assert.equal(pkg.dependencies['@capacitor/core'], pkg.devDependencies['@capacitor/cli']);
+assert.match(html, /<meta[^>]+name="viewport"[^>]+viewport-fit=cover/);
+assert.match(html, /connect-src 'none'/);
+assert(!html.includes('风南沙滩'), 'Beach name must be absent');
+assert(!/\{id:'beach',name:/.test(html), 'Beach POI must be absent');
+assert(!/<(?:iframe|object|embed)\b/i.test(html));
+assert(!/\b(?:fetch\s*\(|XMLHttpRequest\b|WebSocket\s*\(|EventSource\s*\(|navigator\.geolocation\b|sendBeacon\s*\(|import\s*\()/i.test(html), 'Unexpected network or geolocation API');
+assert(!/@import\b|@font-face\b/i.test(html), 'Unexpected font or imported CSS');
+for (const m of html.matchAll(/(?:\b(?:src|href|poster|action)\s*=\s*["']([^"']+)["']|url\(\s*["']?([^)'"\s]+))/gi)) {
+  const url = m[1] ?? m[2];
+  if (url.startsWith('#') || url.startsWith('data:')) continue;
+  assert(!/^(?:[a-z]+:|\/\/|\/)/i.test(url), `Remote or absolute asset: ${url}`);
+  assert(existsSync(resolve(root, config.webDir, url)), `Missing asset: ${url}`);
+}
+// Exclude only SVG XML namespace URI (not an HTTP request). No runtime remote URLs.
+assert(!/https?:\/\//.test(html.replaceAll('http://www.w3.org/2000/svg', '')));
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
+assert(scripts.length > 0);
+for (const m of scripts) new vm.Script(m[1], { filename: 'www/index.html:inline.js' });
+const manifest = readFileSync(resolve(root,'native/android/app/src/main/AndroidManifest.xml'),'utf8');
+assert.match(manifest, /android:name="android\.permission\.INTERNET"\s+tools:node="remove"/);
+const pluginPath = resolve(root,'native/android/app/src/main/java',config.appId.replaceAll('.','/'),'FengxiHeadingPlugin.java');
+assert(existsSync(pluginPath));
+assert.match(readFileSync(pluginPath,'utf8'), /@CapacitorPlugin\(name = "FengxiHeading"\)/);
+assert.match(html, /Plugins\?\.FengxiHeading/);
+console.log('PASS: web directory, local-only resources, JS syntax, app config, native bridge and no beach POI');
